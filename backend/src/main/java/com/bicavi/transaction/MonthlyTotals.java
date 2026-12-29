@@ -7,5 +7,5 @@ import java.math.BigDecimal;
 // sem carregar nenhuma entidade Transaction.
 //
 // year/month separados porque é o que o banco agrupa; quem usa monta o YearMonth.
-public record MonthlyTotals(int year, int month, BigDecimal income, BigDecimal expense) {
+public record MonthlyTotals(int year, int month, BigDecimal income, BigDecimal expense, BigDecimal paid) {
 }

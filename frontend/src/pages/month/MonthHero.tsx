@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { formatMoney } from '../../format'
 import { ArrowDown, ArrowUp, BarChart } from '../../icons'
 import type { MonthlySummaryResponse } from '../../types'
@@ -12,8 +13,8 @@ export function MonthHero({ summary, onOpenTrend }: {
     <section className="hero reveal">
       {/* span e não p: dentro de <button> só vale conteúdo "de linha". */}
       <button type="button" className="hero-balance-btn" onClick={onOpenTrend}>
-        <small>Saldo do mês <BarChart /><span className="sr-only">, ver a evolução</span></small>
-        <span className="hero-balance">{formatMoney(summary.balance)}</span>
+        <small>Saldo disponível <BarChart /><span className="sr-only">, ver a evolução</span></small>
+        <AnimatedBalance balance={summary.balance} />
       </button>
       <div className="hero-row">
         <div className="hero-stat">
@@ -44,5 +45,38 @@ export function MonthHero({ summary, onOpenTrend }: {
         </div>
       )}
     </section>
+  )
+}
+
+function AnimatedBalance({ balance }: { balance: number }) {
+  const [displayed, setDisplayed] = useState(balance)
+  const current = useRef(balance)
+
+  useEffect(() => {
+    // Se outro pagamento chegar durante a animação, continue do valor visível.
+    const from = current.current
+    if (from === balance) return
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const start = performance.now()
+    let frame: number
+
+    function tick(now: number) {
+      const progress = reducedMotion.matches ? 1 : Math.min(1, Math.max(0, now - start) / 600)
+      const remaining = (1 - progress) ** 3
+      current.current = progress === 1 ? balance : balance + (from - balance) * remaining
+      setDisplayed(current.current)
+      if (progress < 1) frame = requestAnimationFrame(tick)
+    }
+
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [balance])
+
+  return (
+    <span className="hero-balance">
+      <span aria-hidden="true">{formatMoney(displayed)}</span>
+      <span className="sr-only" aria-live="polite">{formatMoney(balance)}</span>
+    </span>
   )
 }

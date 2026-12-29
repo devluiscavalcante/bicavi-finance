@@ -71,6 +71,7 @@ export interface MonthTrend {
   month: string // "2026-10"
   totalIncome: number
   totalExpense: number
+  totalPaid: number
   balance: number // pode ser negativo
 }
 

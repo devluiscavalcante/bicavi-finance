@@ -8,6 +8,7 @@ public record MonthTrend(
         YearMonth month,
         BigDecimal totalIncome,
         BigDecimal totalExpense,
-        BigDecimal balance      // receitas - despesas (pode ser negativo)
+        BigDecimal totalPaid,
+        BigDecimal balance      // receitas - despesas pagas (pode ser negativo)
 ) {
 }

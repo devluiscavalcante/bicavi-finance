@@ -44,14 +44,14 @@ class ReportControllerTest {
                 new BigDecimal("470.50"),
                 new BigDecimal("350.50"),
                 new BigDecimal("120.00"),
-                new BigDecimal("4529.50"),
+                new BigDecimal("4649.50"),
                 List.of(new CategoryTotal(1L, "Mercado", new BigDecimal("350.50"))),
                 List.of(new CardTotal(4L, "Nubank", new BigDecimal("120.00"), new BigDecimal("120.00"), 3))));
 
         mockMvc.perform(get("/api/reports/monthly-summary").with(loggedUser()).param("month", "2026-10"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.month").value("2026-10"))
-                .andExpect(jsonPath("$.balance").value(4529.50))
+                .andExpect(jsonPath("$.balance").value(4649.50))
                 .andExpect(jsonPath("$.totalPaid").value(350.50))
                 .andExpect(jsonPath("$.totalToPay").value(120.00))
                 .andExpect(jsonPath("$.expensesByCard[0].toPay").value(120.00))
@@ -78,10 +78,10 @@ class ReportControllerTest {
     @Test
     void returnsMonthlyTrendOfLoggedUserAsJson() throws Exception {
         when(service.monthlyTrend(USER, YearMonth.of(2026, 9), YearMonth.of(2026, 10))).thenReturn(List.of(
-                new MonthTrend(YearMonth.of(2026, 9), new BigDecimal("5000.00"), new BigDecimal("5300.00"),
+                new MonthTrend(YearMonth.of(2026, 9), new BigDecimal("5000.00"), new BigDecimal("5300.00"), new BigDecimal("5300.00"),
                         new BigDecimal("-300.00")),
                 new MonthTrend(YearMonth.of(2026, 10), new BigDecimal("0.00"), new BigDecimal("0.00"),
-                        new BigDecimal("0.00"))));
+                        new BigDecimal("0.00"), new BigDecimal("0.00"))));
 
         mockMvc.perform(get("/api/reports/monthly-trend").with(loggedUser())
                         .param("from", "2026-09").param("to", "2026-10"))

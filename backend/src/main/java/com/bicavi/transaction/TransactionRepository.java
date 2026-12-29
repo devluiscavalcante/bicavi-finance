@@ -43,7 +43,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             SELECT new com.bicavi.transaction.MonthlyTotals(
                 YEAR(t.occurredOn), MONTH(t.occurredOn),
                 SUM(CASE WHEN t.type = com.bicavi.transaction.TransactionType.INCOME THEN t.amount ELSE 0 END),
-                SUM(CASE WHEN t.type = com.bicavi.transaction.TransactionType.EXPENSE THEN t.amount ELSE 0 END))
+                SUM(CASE WHEN t.type = com.bicavi.transaction.TransactionType.EXPENSE THEN t.amount ELSE 0 END),
+                SUM(CASE WHEN t.type = com.bicavi.transaction.TransactionType.EXPENSE AND t.paidOn IS NOT NULL THEN t.amount ELSE 0 END))
             FROM Transaction t
             WHERE t.userId = :userId
               AND t.occurredOn >= :start AND t.occurredOn < :end

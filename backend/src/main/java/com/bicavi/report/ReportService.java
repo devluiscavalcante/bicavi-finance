@@ -52,14 +52,15 @@ public class ReportService {
         BigDecimal income = sum(all, TransactionType.INCOME);
         BigDecimal expense = sum(all, TransactionType.EXPENSE);
         BigDecimal toPay = sumUnpaid(all);
+        BigDecimal paid = expense.subtract(toPay);
 
         return new MonthlySummaryResponse(
                 month,
                 income,
                 expense,
-                expense.subtract(toPay),
+                paid,
                 toPay,
-                income.subtract(expense),
+                income.subtract(paid),
                 expensesByCategory(all),
                 expensesByCard(all));
     }
@@ -95,12 +96,13 @@ public class ReportService {
 
     private static MonthTrend toTrend(YearMonth month, MonthlyTotals row) {
         if (row == null) {
-            return new MonthTrend(month, ZERO, ZERO, ZERO);
+            return new MonthTrend(month, ZERO, ZERO, ZERO, ZERO);
         }
         // setScale(2): um SUM só de zeros (ELSE 0) volta como "0", sem casas decimais.
         BigDecimal income = row.income().setScale(2);
         BigDecimal expense = row.expense().setScale(2);
-        return new MonthTrend(month, income, expense, income.subtract(expense));
+        BigDecimal paid = row.paid().setScale(2);
+        return new MonthTrend(month, income, expense, paid, income.subtract(paid));
     }
 
     private static BigDecimal sum(List<Transaction> all, TransactionType type) {

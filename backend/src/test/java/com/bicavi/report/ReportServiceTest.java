@@ -62,6 +62,21 @@ class ReportServiceTest {
     }
 
     @Test
+    void balanceTracksPaymentsAndReversals() {
+        Transaction first = expense(groceries, "800.00");
+        Transaction second = expense(transport, "1200.00");
+        givenOctoberTransactions(income(salary, "4000.00"), first, second);
+
+        assertThat(service.monthlySummary(USER, OCTOBER).balance()).isEqualByComparingTo("4000.00");
+        first.markPaid(DAY);
+        assertThat(service.monthlySummary(USER, OCTOBER).balance()).isEqualByComparingTo("3200.00");
+        second.markPaid(DAY);
+        assertThat(service.monthlySummary(USER, OCTOBER).balance()).isEqualByComparingTo("2000.00");
+        first.markUnpaid();
+        assertThat(service.monthlySummary(USER, OCTOBER).balance()).isEqualByComparingTo("2800.00");
+    }
+
+    @Test
     void calculatesTotalsAndBalance() {
         givenOctoberTransactions(
                 income(salary, "5000.00"),
@@ -72,12 +87,12 @@ class ReportServiceTest {
 
         assertThat(summary.totalIncome()).isEqualByComparingTo("5000.00");
         assertThat(summary.totalExpense()).isEqualByComparingTo("470.50");
-        assertThat(summary.balance()).isEqualByComparingTo("4529.50");
+        assertThat(summary.balance()).isEqualByComparingTo("5000.00");
     }
 
     @Test
     void balanceCanBeNegative() {
-        givenOctoberTransactions(income(salary, "100.00"), expense(groceries, "150.00"));
+        givenOctoberTransactions(income(salary, "100.00"), paid(expense(groceries, "150.00")));
 
         assertThat(service.monthlySummary(USER, OCTOBER).balance()).isEqualByComparingTo("-50.00");
     }
@@ -213,9 +228,8 @@ class ReportServiceTest {
 
         assertThat(summary.totalPaid()).isEqualByComparingTo("150.00");
         assertThat(summary.totalToPay()).isEqualByComparingTo("30.00");
-        // Pagar não muda o total do mês nem o saldo: a despesa continua existindo.
         assertThat(summary.totalExpense()).isEqualByComparingTo("180.00");
-        assertThat(summary.balance()).isEqualByComparingTo("4820.00");
+        assertThat(summary.balance()).isEqualByComparingTo("4850.00");
     }
 
     @Test
@@ -245,9 +259,9 @@ class ReportServiceTest {
         YearMonth to = YearMonth.of(2026, 11);
         when(transactions.sumByMonth(USER, LocalDate.of(2026, 9, 1), LocalDate.of(2026, 12, 1)))
                 .thenReturn(List.of(
-                        new MonthlyTotals(2026, 9, new BigDecimal("5000.00"), new BigDecimal("4200.00")),
+                        new MonthlyTotals(2026, 9, new BigDecimal("5000.00"), new BigDecimal("4500.00"), new BigDecimal("4200.00")),
                         // Outubro não veio do banco: nenhuma transação.
-                        new MonthlyTotals(2026, 11, new BigDecimal("0"), new BigDecimal("300.00"))));
+                        new MonthlyTotals(2026, 11, new BigDecimal("0"), new BigDecimal("300.00"), new BigDecimal("300.00"))));
 
         List<MonthTrend> trend = service.monthlyTrend(USER, from, to);
 

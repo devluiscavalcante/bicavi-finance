@@ -54,7 +54,7 @@ export function TrendSheet({ month, period, onClose }: {
       <div className="sheet-body">
         <div className="sheet-handle" aria-hidden="true" />
         <header className="sheet-header">
-          <h2 id="trend-title">Evolução do saldo</h2>
+          <h2 id="trend-title">Evolução do saldo disponível</h2>
           <button type="button" className="icon-btn" aria-label="Fechar"
                   onClick={() => dialogRef.current?.close()}>
             <Close />
@@ -77,7 +77,7 @@ export function TrendSheet({ month, period, onClose }: {
                 </div>
                 <div className="trend-totals">
                   <small>Receitas <strong>{formatMoney(current.totalIncome)}</strong></small>
-                  <small>Despesas <strong>{formatMoney(current.totalExpense)}</strong></small>
+                  <small>Pago <strong>{formatMoney(current.totalPaid)}</strong></small>
                 </div>
               </div>
             )}
